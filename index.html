@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jammie Liu — Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Variables ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #faeee7;
+      --ink: #2d1a14;
+      --muted: #9a7060;
+      --accent: #d94f2b;
+      --accent2: #c0395a;
+      --surface: #fff8f5;
+      --border: #f0d5c8;
+      --tag-bg: #fdddd3;
+
+      --font-display: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── Custom Cursor ── */
+    #cursor {
+      position: fixed;
+      width: 10px; height: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s var(--ease-out), width 0.3s var(--ease-spring), height 0.3s var(--ease-spring), background 0.2s;
+      mix-blend-mode: multiply;
+    }
+    #cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1.5px solid var(--ink);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: transform 0.18s var(--ease-out), opacity 0.3s, width 0.3s var(--ease-spring), height 0.3s var(--ease-spring);
+      opacity: 0.35;
+    }
+    body:has(a:hover) #cursor,
+    body:has(button:hover) #cursor { width: 18px; height: 18px; }
+    body:has(a:hover) #cursor-ring,
+    body:has(button:hover) #cursor-ring { width: 54px; height: 54px; opacity: 0.15; }
+
+    /* ── Nav ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 48px;
+      background: rgba(250,238,231,0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.3s;
+    }
+    nav.scrolled { border-bottom-color: var(--border); }
+
+    .nav-logo {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .nav-logo span { color: var(--accent); }
+
+    .nav-links { display: flex; gap: 32px; list-style: none; }
+    .nav-links a {
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      position: relative;
+      transition: color 0.2s;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute; bottom: -3px; left: 0; right: 0; height: 1.5px;
+      background: var(--accent);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.3s var(--ease-out);
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-links a:hover::after { transform: scaleX(1); }
+
+    /* ── Hero ── */
+    #hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 120px 48px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg-text {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(120px, 18vw, 220px);
+      color: transparent;
+      -webkit-text-stroke: 1px var(--border);
+      white-space: nowrap;
+      user-select: none;
+      pointer-events: none;
+      opacity: 0.7;
+      letter-spacing: -0.04em;
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 20px;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 0.8s 0.2s var(--ease-out) forwards;
+    }
+
+    .hero-name {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: clamp(52px, 7vw, 96px);
+      line-height: 1.0;
+      letter-spacing: -0.04em;
+      color: var(--ink);
+      opacity: 0;
+      transform: translateY(30px);
+      animation: fadeUp 0.9s 0.35s var(--ease-out) forwards;
+    }
+    .hero-name .highlight {
+      color: var(--accent);
+      position: relative;
+      display: inline-block;
+    }
+
+    .hero-desc {
+      max-width: 540px;
+      margin-top: 28px;
+      font-size: 1.05rem;
+      font-weight: 300;
+      color: var(--muted);
+      line-height: 1.75;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 0.9s 0.5s var(--ease-out) forwards;
+    }
+    .hero-desc strong { color: var(--ink); font-weight: 500; }
+
+    .hero-tags {
+      display: flex; flex-wrap: wrap; gap: 10px;
+      margin-top: 36px;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 0.9s 0.65s var(--ease-out) forwards;
+    }
+    .hero-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      padding: 6px 14px;
+      border-radius: 100px;
+      background: var(--tag-bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .hero-tag.accent { background: #ffc6c7; color: var(--ink); border-color: #ffc6c7; }
+
+    .hero-scroll {
+      position: absolute; bottom: 40px; right: 48px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      opacity: 0;
+      animation: fadeIn 1s 1.2s forwards;
+    }
+    .hero-scroll-line {
+      width: 1px; height: 48px;
+      background: linear-gradient(to bottom, var(--muted), transparent);
+      animation: scrollPulse 2s 1.5s infinite;
+    }
+
+    /* ── Section shared ── */
+    section { padding: 96px 48px; }
+    section + section { border-top: 1px solid var(--border); }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: clamp(28px, 4vw, 44px);
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 48px;
+    }
+
+    /* ── About ── */
+    #about .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: start;
+    }
+    .about-left {}
+    .about-text {
+      font-size: 1.05rem;
+      color: var(--muted);
+      font-weight: 300;
+      line-height: 1.8;
+    }
+    .about-text strong { color: var(--ink); font-weight: 500; }
+
+    .about-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      display: flex; flex-direction: column; gap: 20px;
+    }
+    .about-item {
+      display: flex; align-items: flex-start; gap: 16px;
+    }
+    .about-icon {
+      width: 40px; height: 40px; flex-shrink: 0;
+      background: var(--tag-bg);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+    .about-item-text { font-size: 0.9rem; }
+    .about-item-label { font-size: 0.72rem; font-family: var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+
+    /* ── Projects ── */
+    #projects .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+    }
+
+    .project-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.35s var(--ease-spring), box-shadow 0.35s var(--ease-out), border-color 0.3s;
+    }
+    .project-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 24px 48px rgba(217,79,43,0.10);
+      border-color: var(--accent);
+    }
+    .project-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--accent);
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.4s var(--ease-out);
+    }
+    .project-card:hover::before { transform: scaleX(1); }
+
+    .project-course {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .project-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .project-type {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      padding: 3px 10px;
+      border-radius: 4px;
+      background: var(--tag-bg);
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+    .project-resp {
+      font-size: 0.875rem;
+      color: var(--muted);
+      font-weight: 300;
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+    .project-resp li { margin-left: 1.1em; margin-bottom: 4px; }
+
+    .project-links { display: flex; gap: 12px; flex-wrap: wrap; }
+    .project-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      text-decoration: none;
+      border: 1.5px solid var(--border);
+      padding: 7px 16px;
+      border-radius: 8px;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+    .project-link svg { width: 13px; height: 13px; }
+    .project-link:hover {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+    }
+    .project-link.figma:hover { background: #1ABCFE; border-color: #1ABCFE; }
+
+    /* ── Skills ── */
+    #skills .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .skill-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      transition: transform 0.3s var(--ease-spring), box-shadow 0.3s;
+    }
+    .skill-group:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 32px rgba(0,0,0,0.06);
+    }
+    .skill-group-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+    .skill-group-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+      margin-bottom: 16px;
+    }
+    .skill-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .skill-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+      padding: 5px 12px;
+      border-radius: 6px;
+      background: var(--tag-bg);
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .skill-tag.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+    /* ── Experience ── */
+    #experience .exp-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .exp-item {
+      display: flex; align-items: center; gap: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 28px;
+      transition: transform 0.3s var(--ease-spring), border-color 0.3s;
+    }
+    .exp-item:hover { transform: translateX(8px); border-color: var(--accent); }
+    .exp-item.full { grid-column: span 2; }
+    .exp-dot {
+      width: 10px; height: 10px; flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .exp-name { font-weight: 500; font-size: 0.95rem; }
+    .exp-note { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+    /* ── Contact ── */
+    #contact .contact-inner { display: flex; flex-direction: column; gap: 32px; }
+    .contact-cards { display: flex; gap: 20px; flex-wrap: wrap; }
+    .contact-card {
+      display: flex; align-items: center; gap: 18px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 32px;
+      text-decoration: none;
+      color: var(--ink);
+      flex: 1; min-width: 220px;
+      transition: transform 0.3s var(--ease-spring), border-color 0.3s, box-shadow 0.3s;
+    }
+    .contact-card:hover {
+      transform: translateY(-5px);
+      border-color: #ffc6c7;
+      box-shadow: 0 16px 36px rgba(255,198,199,0.35);
+    }
+    .contact-card-icon {
+      width: 48px; height: 48px; flex-shrink: 0;
+      background: #ffc6c7;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+    }
+    .contact-card-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .contact-card-value {
+      font-weight: 500;
+      font-size: 0.95rem;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    /* ── Learning ── */
+    #learning .learn-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .learn-card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .learn-card::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(to right, var(--accent), #ffc6c7);
+    }
+    .learn-num {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 2.5rem;
+      color: var(--border);
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+    .learn-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 8px; }
+    .learn-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.6; }
+
+    /* ── Interests ── */
+    #interests .int-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+    }
+    .int-item {
+      display: flex; gap: 16px; align-items: flex-start;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--surface);
+      font-size: 0.875rem;
+      color: var(--muted);
+      transition: border-color 0.2s;
+    }
+    .int-item:hover { border-color: var(--accent); }
+    .int-emoji { font-size: 1.3rem; flex-shrink: 0; margin-top: 2px; }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 48px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .footer-name {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+    }
+    .footer-name span { color: var(--accent); }
+    .footer-copy { font-size: 0.78rem; color: var(--muted); font-family: var(--font-mono); }
+
+    /* ── Target badge ── */
+    .target-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 8px 18px;
+      border-radius: 100px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 500;
+      margin-top: 32px;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeUp 0.9s 0.8s var(--ease-out) forwards;
+    }
+    .target-badge .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse 2s infinite;
+    }
+
+    /* ── Animations ── */
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+    @keyframes scrollPulse {
+      0%,100% { opacity: 0.4; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.2); }
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    /* ── Reveal on scroll ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* ── Contact ── */
+    #contact {
+      background: var(--surface);
+    }
+    .contact-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 36px;
+    }
+    .contact-cards {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .contact-card {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 32px;
+      text-decoration: none;
+      color: var(--ink);
+      transition: transform 0.3s var(--ease-spring), border-color 0.3s, box-shadow 0.3s;
+      min-width: 260px;
+    }
+    .contact-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--accent);
+      box-shadow: 0 12px 32px rgba(0,201,167,0.12);
+    }
+    .contact-card-icon {
+      width: 44px; height: 44px; flex-shrink: 0;
+      background: var(--tag-bg);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+    }
+    .contact-card-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .contact-card-value {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--ink);
+      word-break: break-all;
+    }
+
+    /* ── Mobile exp grid ── */
+    @media (max-width: 600px) {
+      #experience .exp-list { grid-template-columns: 1fr; }
+      .exp-item[style*="span 2"] { grid-column: span 1 !important; }
+      .contact-card { min-width: 100%; }
+    }
+    @media (max-width: 768px) {
+      nav { padding: 16px 24px; }
+      .nav-links { display: none; }
+      section { padding: 64px 24px; }
+      #hero { padding: 100px 24px 64px; }
+      #about .about-grid { grid-template-columns: 1fr; gap: 32px; }
+      #projects .projects-grid { grid-template-columns: 1fr; }
+      #skills .skills-grid { grid-template-columns: 1fr 1fr; }
+      #learning .learn-grid { grid-template-columns: 1fr; }
+      #interests .int-grid { grid-template-columns: 1fr; }
+      footer { flex-direction: column; gap: 12px; text-align: center; padding: 32px 24px; }
+      .hero-scroll { display: none; }
+    }
+    @media (max-width: 480px) {
+      #skills .skills-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cursor -->
+  <div id="cursor"></div>
+  <div id="cursor-ring"></div>
+
+  <!-- Nav -->
+  <nav id="nav">
+    <a href="#hero" class="nav-logo">Jammie<span>.</span></a>
+    <ul class="nav-links">
+      <li><a href="#about">About</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#learning">Learning</a></li>
+      <li><a href="#contact">Contact</a></li>
+  </nav>
+
+  <!-- Hero -->
+  <section id="hero">
+    <div class="hero-bg-text">EXPLORE</div>
+    <div class="hero-eyebrow">政大資管系 · 二年級 · Explorer</div>
+    <h1 class="hero-name">Jammie<br><span class="highlight">Liu</span></h1>
+    <p class="hero-desc">
+      對 <strong>AI 與數位產品</strong>的應用有興趣，<br>
+      透過課程與專案實作持續探索不同技術方向與可能性。
+    </p>
+    <div class="hero-tags">
+      <span class="hero-tag accent">🎯 目標：Microsoft TAI</span>
+      <span class="hero-tag">UI/UX Design</span>
+      <span class="hero-tag">System Analysis</span>
+      <span class="hero-tag">Database</span>
+      <span class="hero-tag">Product Thinking</span>
+    </div>
+    <div class="target-badge">
+      <span class="dot"></span>
+      Microsoft 未來生涯體驗計畫（技術助理 TAI）求職中
+    </div>
+    <div class="hero-scroll">
+      <span>Scroll</span>
+      <div class="hero-scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about">
+    <div class="section-label">01 — About</div>
+    <h2 class="section-title reveal">關於我</h2>
+    <div class="about-grid">
+      <div class="about-left reveal reveal-delay-1">
+        <p class="about-text">
+          我是 <strong>Jammie Liu</strong>，就讀政治大學資訊管理學系二年級。
+          我的定位是 <strong>Explorer</strong>——持續探索 AI 工具、數位產品與技術應用的可能性。
+          <br><br>
+          我習慣透過<strong>專案實作</strong>學習新技術，喜歡思考產品如何解決真實使用者的需求，
+          並擅長拆解問題、設計系統流程，以及跨職能的溝通協作。
+        </p>
+      </div>
+      <div class="about-card reveal reveal-delay-2">
+        <div class="about-item">
+          <div class="about-icon">🏫</div>
+          <div class="about-item-text">
+            <div class="about-item-label">School</div>
+            政治大學 資訊管理學系
+          </div>
+        </div>
+        <div class="about-item">
+          <div class="about-icon">📅</div>
+          <div class="about-item-text">
+            <div class="about-item-label">Year</div>
+            大學二年級
+          </div>
+        </div>
+        <div class="about-item">
+          <div class="about-icon">🎯</div>
+          <div class="about-item-text">
+            <div class="about-item-label">Target Internship</div>
+            Microsoft 未來生涯體驗計畫 TAI
+          </div>
+        </div>
+        <div class="about-item">
+          <div class="about-icon">💡</div>
+          <div class="about-item-text">
+            <div class="about-item-label">Identity</div>
+            Explorer — AI & Digital Product Enthusiast
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects -->
+  <section id="projects">
+    <div class="section-label">02 — Projects</div>
+    <h2 class="section-title reveal">專案作品</h2>
+    <div class="projects-grid">
+
+      <div class="project-card reveal reveal-delay-1">
+        <div class="project-course">資料庫管理 · 大二下</div>
+        <div class="project-title">學生活動資訊平台</div>
+        <span class="project-type">資料庫設計</span>
+        <ul class="project-resp">
+          <li>設計資料庫 schema（ERD & normalization）</li>
+          <li>規劃系統功能架構與 backlog flow</li>
+          <li>協助拆解需求並轉換為系統功能</li>
+        </ul>
+        <div class="project-links">
+          <a class="project-link" href="https://github.com/Jammie-Liu/dbms-final-project.git" target="_blank" rel="noopener">
+            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+            GitHub
+          </a>
+        </div>
+      </div>
+
+      <div class="project-card reveal reveal-delay-2">
+        <div class="project-course">資訊管理 · 大二上</div>
+        <div class="project-title">Tea Hunter</div>
+        <span class="project-type">地方產業數位推廣 / Prototype</span>
+        <ul class="project-resp">
+          <li>茶產業推廣互動遊戲 Prototype 設計</li>
+          <li>UI/UX design 與介面設計</li>
+          <li>專案遊戲題目發想與世界觀設計</li>
+        </ul>
+        <div class="project-links">
+          <a class="project-link figma" href="https://www.figma.com/proto/seZ2pc48MngfIiPMl0WsLq/Tea-Hunter?page-id=0%3A1&node-id=17-2&p=f&viewport=2226%2C-589%2C0.51&t=hDDG5knhqd3IyqnW-1&scaling=scale-down&content-scaling=fixed&starting-point-node-id=117%3A8&show-proto-sidebar=1" target="_blank" rel="noopener">
+            <svg viewBox="0 0 38 57" fill="currentColor"><path d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z"/><path d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 0 1-19 0z"/><path d="M19 0v19h9.5a9.5 9.5 0 0 0 0-19H19z"/><path d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z"/><path d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z"/></svg>
+            Figma Prototype
+          </a>
+        </div>
+      </div>
+
+      <div class="project-card reveal reveal-delay-3">
+        <div class="project-course">系統分析與設計 · 大二上</div>
+        <div class="project-title">Ogilvy 員工自主學習平台</div>
+        <span class="project-type">系統分析與流程設計</span>
+        <ul class="project-resp">
+          <li>系統功能規劃與需求拆解</li>
+          <li>使用者流程設計（User Flow）</li>
+          <li>使用者活動圖（Activity Diagram）設計</li>
+          <li>UI/UX design</li>
+        </ul>
+        <div class="project-links">
+          <a class="project-link figma" href="https://www.figma.com/proto/ki3ZIb8zjQdTaHQiARn3xf/SAD--Ogilvy-LMS?page-id=0%3A1&node-id=78-540&viewport=522%2C382%2C0.05&t=y3DggLYgFVSR5ifi-1&scaling=scale-down&content-scaling=fixed" target="_blank" rel="noopener">
+            <svg viewBox="0 0 38 57" fill="currentColor"><path d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0z"/><path d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 0 1-19 0z"/><path d="M19 0v19h9.5a9.5 9.5 0 0 0 0-19H19z"/><path d="M0 9.5A9.5 9.5 0 0 0 9.5 19H19V0H9.5A9.5 9.5 0 0 0 0 9.5z"/><path d="M0 28.5A9.5 9.5 0 0 0 9.5 38H19V19H9.5A9.5 9.5 0 0 0 0 28.5z"/></svg>
+            Figma Prototype
+          </a>
+        </div>
+      </div>
+
+      <div class="project-card reveal reveal-delay-4">
+        <div class="project-course">程式設計 · 大一下</div>
+        <div class="project-title">校園報修系統</div>
+        <span class="project-type">校園系統開發</span>
+        <ul class="project-resp">
+          <li>系統功能設計與實作</li>
+          <li>使用者操作流程規劃</li>
+          <li>UI/UX design 與開發</li>
+        </ul>
+        <div class="project-links">
+          <a class="project-link" href="https://github.com/hayden060504/-Final-Project.git" target="_blank" rel="noopener">
+            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+            GitHub
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Skills -->
+  <section id="skills">
+    <div class="section-label">03 — Skills</div>
+    <h2 class="section-title reveal">技術能力</h2>
+    <div class="skills-grid">
+      <div class="skill-group reveal reveal-delay-1">
+        <div class="skill-group-label">Frontend</div>
+        <div class="skill-group-title">網頁開發</div>
+        <div class="skill-tags">
+          <span class="skill-tag primary">HTML</span>
+          <span class="skill-tag primary">CSS</span>
+          <span class="skill-tag primary">JavaScript</span>
+        </div>
+      </div>
+      <div class="skill-group reveal reveal-delay-2">
+        <div class="skill-group-label">Backend</div>
+        <div class="skill-group-title">後端開發</div>
+        <div class="skill-tags">
+          <span class="skill-tag primary">Java</span>
+          <span class="skill-tag primary">MySQL</span>
+          <span class="skill-tag">SQL</span>
+        </div>
+      </div>
+      <div class="skill-group reveal reveal-delay-3">
+        <div class="skill-group-label">Data Tools</div>
+        <div class="skill-group-title">資料處理</div>
+        <div class="skill-tags">
+          <span class="skill-tag">Python</span>
+          <span class="skill-tag">Pandas</span>
+          <span class="skill-tag">NumPy</span>
+        </div>
+      </div>
+      <div class="skill-group reveal reveal-delay-1">
+        <div class="skill-group-label">Design</div>
+        <div class="skill-group-title">設計工具</div>
+        <div class="skill-tags">
+          <span class="skill-tag primary">Figma</span>
+          <span class="skill-tag">UI/UX Design</span>
+          <span class="skill-tag">Prototype</span>
+        </div>
+      </div>
+      <div class="skill-group reveal reveal-delay-2" style="grid-column: span 2;">
+        <div class="skill-group-label">System & Product Thinking</div>
+        <div class="skill-group-title">系統與產品思維</div>
+        <div class="skill-tags">
+          <span class="skill-tag">需求拆解</span>
+          <span class="skill-tag">流程設計</span>
+          <span class="skill-tag">Activity Diagram</span>
+          <span class="skill-tag">DFD</span>
+          <span class="skill-tag">ERD</span>
+          <span class="skill-tag">User Flow</span>
+          <span class="skill-tag">溝通表達</span>
+          <span class="skill-tag">團隊合作</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Experience -->
+  <section id="experience">
+    <div class="section-label">04 — Experience</div>
+    <h2 class="section-title reveal">經歷 / 活動</h2>
+    <div class="exp-list">
+      <div class="exp-item full reveal reveal-delay-1">
+        <div class="exp-dot"></div>
+        <div>
+          <div class="exp-name">商院生涯大使（CCA）</div>
+          <div class="exp-note">Career Ambassador · 政治大學商學院</div>
+        </div>
+      </div>
+      <div class="exp-item full reveal reveal-delay-1">
+        <div class="exp-dot"></div>
+        <div>
+          <div class="exp-name">GDG 昕力資訊合作專案</div>
+          <div class="exp-note">Google Developer Groups on Campus</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Learning -->
+  <section id="learning">
+    <div class="section-label">05 — Currently Learning</div>
+    <h2 class="section-title reveal">目前正在學習</h2>
+    <div class="learn-grid">
+      <div class="learn-card reveal reveal-delay-1">
+        <div class="learn-num">01</div>
+        <div class="learn-title">MySQL</div>
+        <div class="learn-desc">資料庫設計與實作，應用於學生活動資訊系統專案，強化實際部署與查詢能力。</div>
+      </div>
+      <div class="learn-card reveal reveal-delay-2">
+        <div class="learn-num">02</div>
+        <div class="learn-title">API 管理（digiRunner）</div>
+        <div class="learn-desc">學習 API 如何支援系統整合與資料交換流程，了解企業實務中 API 管理的角色。</div>
+      </div>
+      <div class="learn-card reveal reveal-delay-3">
+        <div class="learn-num">03</div>
+        <div class="learn-title">SQL（LeetCode）</div>
+        <div class="learn-desc">透過查詢題目培養資料結構化思考與問題解決能力，持續精進 SQL 實力。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interests -->
+  <section id="interests">
+    <div class="section-label">06 — Traits</div>
+    <h2 class="section-title reveal">個人興趣與特質</h2>
+    <div class="int-grid">
+      <div class="int-item reveal reveal-delay-1">
+        <span class="int-emoji">🤖</span>
+        <span>關注 AI 新技術與工具，思考如何透過新工具提升效率</span>
+      </div>
+      <div class="int-item reveal reveal-delay-2">
+        <span class="int-emoji">💭</span>
+        <span>喜歡思考產品如何解決實際使用者問題與需求</span>
+      </div>
+      <div class="int-item reveal reveal-delay-3">
+        <span class="int-emoji">🛠️</span>
+        <span>傾向透過專案實作學習新技術，動手做中學</span>
+      </div>
+      <div class="int-item reveal reveal-delay-4">
+        <span class="int-emoji">🔍</span>
+        <span>習慣拆解問題並尋找可行的解決方法，有系統性思維</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact">
+    <div class="section-label">07 — Contact</div>
+    <h2 class="section-title reveal">聯絡方式</h2>
+    <div class="contact-inner">
+      <div class="contact-cards">
+        <a class="contact-card reveal reveal-delay-1" href="mailto:tliu58695@gmail.com">
+          <div class="contact-card-icon">✉️</div>
+          <div>
+            <div class="contact-card-label">Email</div>
+            <div class="contact-card-value">tliu58695@gmail.com</div>
+          </div>
+        </a>
+        <a class="contact-card reveal reveal-delay-2" href="tel:+886901398775">
+          <div class="contact-card-icon">📱</div>
+          <div>
+            <div class="contact-card-label">Phone</div>
+            <div class="contact-card-value">0901-398-775</div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-name">Jammie<span>.</span></div>
+    <div class="footer-copy">政大資管系 · Explorer · 2026</div>
+  </footer>
+
+  <script>
+    // ── Cursor ──
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursor-ring');
+    let mouseX = 0, mouseY = 0;
+    let ringX = 0, ringY = 0;
+
+    document.addEventListener('mousemove', e => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      cursor.style.left = mouseX + 'px';
+      cursor.style.top = mouseY + 'px';
+    });
+
+    (function animateRing() {
+      ringX += (mouseX - ringX) * 0.12;
+      ringY += (mouseY - ringY) * 0.12;
+      ring.style.left = ringX + 'px';
+      ring.style.top = ringY + 'px';
+      requestAnimationFrame(animateRing);
+    })();
+
+    // ── Nav scroll ──
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    // ── Reveal on scroll ──
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+    reveals.forEach(el => observer.observe(el));
+
+    // ── Hero parallax bg text ──
+    const bgText = document.querySelector('.hero-bg-text');
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      if (bgText) bgText.style.transform = `translate(-50%, calc(-50% + ${y * 0.25}px))`;
+    });
+
+    // ── Smooth active nav highlight ──
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('.nav-links a');
+
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(s => {
+        if (window.scrollY >= s.offsetTop - 120) current = s.id;
+      });
+      navLinks.forEach(a => {
+        a.style.color = a.getAttribute('href') === '#' + current ? 'var(--ink)' : '';
+      });
+    });
+  </script>
+</body>
+</html>
